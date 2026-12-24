@@ -1,0 +1,9 @@
+// Versión estática de Como Voto en Cloudflare, sin código de servidor.
+// Publicar: npm run deploy:static
+{
+  "name": "como-voto",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "comovoto.gabrielalabi.site", "custom_domain": true }],
+  "assets": { "directory": "./out" }
+}

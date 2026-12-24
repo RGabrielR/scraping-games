@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import NavBurguer from "@/components/NavBurguer/NavBurguer";
+import { fetchTopScores, isStaticGame } from "@/shared/lib/staticGame";
 import type { LeaderboardEntry } from "@/types";
 import "tailwindcss/tailwind.css";
 import "@/app/globals.scss";
@@ -12,6 +13,7 @@ const GAMES: { id: GameId; label: string; href: string }[] = [
   { id: "como-voto", label: "¿Cómo votó?", href: "/como-voto" },
   { id: "cuanto-esta", label: "¿Cuánto está?", href: "/cuanto-esta" },
 ];
+const VISIBLE_GAMES = isStaticGame ? GAMES.filter((g) => g.id === "como-voto") : GAMES;
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "2-digit" });
@@ -24,16 +26,15 @@ const LeaderboardPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (gameParam && (gameParam === "como-voto" || gameParam === "cuanto-esta")) {
-      setActiveGame(gameParam);
+    if (VISIBLE_GAMES.some((g) => g.id === gameParam)) {
+      setActiveGame(gameParam as GameId);
     }
   }, [gameParam]);
 
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/leaderboard?game=${activeGame}`)
-      .then((r) => r.json())
-      .then((data: { entries: LeaderboardEntry[] }) => setEntries(data.entries ?? []))
+    fetchTopScores(activeGame)
+      .then(setEntries)
       .catch(() => setEntries([]))
       .finally(() => setLoading(false));
   }, [activeGame]);
@@ -55,12 +56,12 @@ const LeaderboardPage = () => {
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             Ranking top 50
           </h1>
-          <p className="mt-1 text-sm text-slate-500">Los mejores puntajes de cada juego</p>
+          <p className="mt-1 text-sm text-slate-500">{isStaticGame ? "Tus mejores puntajes en este navegador" : "Los mejores puntajes de cada juego"}</p>
         </header>
 
         {/* Tabs */}
         <div className="flex gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
-          {GAMES.map((g) => (
+          {VISIBLE_GAMES.map((g) => (
             <button
               key={g.id}
               onClick={() => {
