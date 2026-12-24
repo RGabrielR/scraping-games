@@ -83,7 +83,10 @@ for (const project of projects) {
 
 const names = [...new Set(acts.flatMap((act) => act.votes.map(([name]) => name)))];
 const photos = {};
+// Wikipedia devuelve a un familiar con el mismo apellido y segundo nombre.
+const withoutPhoto = new Set(["BENEGAS LYNCH, JOAQUÍN ALBERTO"]);
 for (const name of names) {
+  if (withoutPhoto.has(name)) continue;
   const photo = await findPhoto(name);
   if (photo) photos[name] = photo;
   await wait(1);
