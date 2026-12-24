@@ -4,6 +4,7 @@ export interface Deputy {
   province: string;
   vote: string;
   photoLink: string | undefined;
+  photoSource?: string;
   project: string;
   moreInfo: string;
   chamber: "diputados" | "senadores";

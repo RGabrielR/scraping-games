@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { canEnterLeaderboard, isNicknameValid } from "@/shared/domain/leaderboard";
+import { fetchTopScores, saveScore } from "@/shared/lib/staticGame";
 import type { LeaderboardEntry, SaveScoreResult } from "@/types";
 
 interface GameOverModalProps {
@@ -26,9 +27,8 @@ const GameOverModal = ({ show, game, score, strikes, onRetry }: GameOverModalPro
       setNicknameError("");
       return;
     }
-    fetch(`/api/leaderboard?game=${game}`)
-      .then((r) => r.json())
-      .then((data: { entries: LeaderboardEntry[] }) => setTop50(data.entries ?? []))
+    fetchTopScores(game)
+      .then(setTop50)
       .catch(() => setTop50([]));
   }, [show, game]);
 
@@ -44,13 +44,7 @@ const GameOverModal = ({ show, game, score, strikes, onRetry }: GameOverModalPro
     setNicknameError("");
     setSaving(true);
     try {
-      const res = await fetch("/api/leaderboard", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ game, name: nickname.trim(), score, strikes }),
-      });
-      const data: SaveScoreResult = await res.json();
-      setSaveResult(data);
+      setSaveResult(await saveScore({ game, name: nickname.trim(), score, strikes }));
     } catch {
       setSaveResult({ saved: false, qualified: false });
     } finally {
