@@ -1,56 +1,50 @@
-# ¿Cómo votó? y ¿Cuánto está?
+# ¿Cómo votó? y ¿Cuánto sale?
 
-Dos juegos con datos públicos argentinos: adivinar cómo votó cada legislador y cuánto sale un alquiler.
+Dos juegos con datos reales de Argentina: https://comovoto.gabrielalabi.site
 
-## Versión estática de ¿Cómo votó?
+- **¿Cómo votó?** Sale alguien del Senado y una ley, y hay que decir qué votó. Son 58 votaciones de 2024 a 2026, con quién presentó cada proyecto, cómo quedó la votación y qué pasó después.
+- **¿Cuánto sale?** Departamentos de Buenos Aires: comparar dos precios o poner el precio de la noche.
 
-Usa 12 votaciones del Senado (864 votos) guardadas en `public/votaciones-senado.json`. No necesita servidor ni base de datos, y el ranking queda en el navegador.
+Los dos tienen partida libre, desafío del día, racha con multiplicador y ranking compartido.
+
+## Cómo está hecho
+
+| Carpeta | Qué hay |
+| --- | --- |
+| `src/juegos/*/dominio.ts` | Reglas y puntajes, sin nada de interfaz. Los usan el navegador y el servidor. |
+| `src/juegos/*/Juego.tsx` | Pantallas de cada juego. |
+| `src/data/leyes.json` | Las leyes elegidas, con su resumen y sus autores. |
+| `worker/` | Ranking en Cloudflare (Worker y D1). |
+| `scripts/` | Arman los datos de `public/datos`. |
+
+La web es estática. El Worker corre solo en `/api/*`.
+
+**El ranking no le cree al navegador.** Al empezar, el servidor firma la partida con su semilla y su hora. Al guardar, el navegador manda las respuestas, no los puntos: el servidor rehace la partida, calcula el puntaje y comprueba que los tiempos entren en lo que pasó de verdad. Cada partida se guarda una sola vez, hay un límite de pedidos por IP y solo se escribe si entra entre los 100 mejores.
+Los datos son públicos, así que alguien decidido puede averiguar las respuestas: para un juego alcanza.
+
+## Usarlo
 
 ```bash
-npm run data:votes     # vuelve a leer las actas del Senado
-npm run build:static   # genera out/
-npm run deploy:static  # publica en Cloudflare
+npm install
+npm test
+npm run dev            # sin ranking
+npx wrangler d1 execute puntajes --local --file worker/esquema.sql
+npm run dev:completo   # con ranking local
 ```
 
-No incluye Diputados, porque su sitio rechaza los pedidos automáticos, ni ¿Cuánto está?, que lee avisos en cada partida.
+## Publicar
 
----
+La primera vez:
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+1. `npx wrangler d1 create puntajes` y copiar el id en `wrangler.jsonc`.
+2. `npx wrangler d1 execute puntajes --remote --file worker/esquema.sql`
+3. `openssl rand -hex 32 | npx wrangler secret put CLAVE`
 
-## Getting Started
+Después, `npm run deploy`.
 
-First, run the development server:
+## Datos
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
-
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
-
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
-
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- **Votaciones, autores y expedientes:** [Senado de la Nación](https://www.senado.gob.ar/votaciones/actas). Para sumar una ley, agregarla en `src/data/leyes.json` con el número de su acta y correr `npm run data:votos`.
+- **Fotos:** Wikipedia, y el Senado cuando no hay. `src/data/articulos.json` guarda qué artículo es de cada persona; conviene revisar a ojo los que se agregan.
+- **Precios:** [Inside Airbnb](https://insideairbnb.com), relevamiento de septiembre de 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es), con avisos seleccionados y precios redondeados. Las fotos son de cada anfitrión y se muestran desde Airbnb con enlace al aviso.
+- **Alquiler promedio:** datos abiertos del Gobierno de la Ciudad de Buenos Aires.
