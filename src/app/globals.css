@@ -14,7 +14,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 body, h1, h2, p, dl, dd, ol, figure { margin: 0; }
-ol { padding: 0; list-style: none; }
+ol, ul { padding: 0; margin: 0; list-style: none; }
 img { display: block; max-width: 100%; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
@@ -83,6 +83,34 @@ h1, h2 { font-stretch: 112%; font-weight: 800; letter-spacing: -0.02em; line-hei
 .foto-vacia { width: 100%; height: 100%; display: grid; place-items: center; background: var(--hondo); color: #fff; font-size: 4rem; font-weight: 800; }
 .poster-pie { position: absolute; inset: auto 0 0; padding: 3.5rem 1.1rem 0.9rem; color: #fff; background: linear-gradient(transparent, rgb(8 16 24 / 0.86)); }
 .poster-pie h1 { font-size: clamp(1.6rem, 6.4vw, 2.6rem); }
+.mesa:not(.precio) .poster-pie { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.cargo { display: inline-block; background: var(--campo); color: var(--tinta); padding: 0.1rem 0.5rem; border-radius: 5px; font-weight: 800; }
+.bloque { display: flex; align-items: center; gap: 0.5rem; }
+.poster-pie .antes { font-size: 0.88rem; font-weight: 500; }
+.escudo { flex: none; height: 28px; min-width: 28px; display: inline-grid; place-items: center; background: #fff; border-radius: 5px; padding: 3px; }
+.escudo img { height: 22px; width: auto; max-width: 74px; object-fit: contain; }
+/* Del logo del PJ, solo el símbolo: el texto no se lee a este tamaño. */
+.escudo img[src$="pj.svg"] { width: 25px; object-fit: cover; object-position: left; }
+.escudo.letras { background: var(--suave); color: var(--hondo); font-size: 0.75rem; font-weight: 800; padding: 0 0.35rem; }
+.ubicacion { flex: none; height: clamp(104px, 17dvh, 170px); width: auto; overflow: visible; }
+.ubicacion path { fill: rgb(255 255 255 / 0.28); stroke: rgb(255 255 255 / 0.75); stroke-width: 1.6; }
+.ubicacion .aca { fill: #ffd21f; stroke: #ffd21f; stroke-width: 7; paint-order: stroke; animation: ubicar 0.6s var(--salida); }
+
+/* Mapa del voto */
+.mapa-voto { display: grid; grid-template-columns: minmax(110px, 0.8fr) 1.2fr; gap: 1rem; align-items: center; }
+.mapa-voto svg { width: 100%; max-height: 380px; overflow: visible; }
+.mapa-voto path, .mapa-voto circle { fill: var(--tono); stroke: var(--papel); stroke-width: 2.5; cursor: pointer; transition: opacity 0.2s, fill 0.3s; }
+.mapa-voto .dividida { fill-opacity: 0.55; }
+.mapa-voto g:hover { opacity: 0.8; }
+.mapa-voto .elegida path, .mapa-voto .elegida circle { stroke: var(--tinta); stroke-width: 4; paint-order: stroke; }
+.mapa-voto line { stroke: var(--tinta); stroke-width: 1.5; }
+.mapa-lado { display: grid; gap: 0.6rem; min-width: 0; }
+.mapa-lado label { font-weight: 700; display: grid; gap: 0.3rem; }
+.mapa-lado select { font: inherit; font-weight: 600; min-height: 44px; width: 100%; padding: 0 0.6rem; border-radius: 8px; border: 2px solid var(--hondo); background: #fff; color: var(--tinta); }
+.mapa-lado li { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 0.55rem; align-items: center; padding: 0.35rem 0; line-height: 1.25; font-size: 0.95rem; }
+.mapa-lado li img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; object-position: center 15%; }
+.mapa-lado li b { display: block; } .mapa-lado li span { color: var(--tono); font-weight: 700; }
+.opciones-autor small { display: block; font-weight: 500; font-size: 0.82rem; margin-top: 0.15rem; }
 .poster-pie p { margin-top: 0.3rem; font-weight: 600; font-size: 0.98rem; }
 
 .sello {
@@ -101,7 +129,7 @@ h1, h2 { font-stretch: 112%; font-weight: 800; letter-spacing: -0.02em; line-hei
 .ley h2, .panel > h2 { font-size: clamp(1.35rem, 5.4vw, 2rem); }
 .ley p:not(.consigna) { line-height: 1.45; max-width: 60ch; }
 .aclaracion { font-weight: 700; }
-.fijo { position: sticky; bottom: 0; margin-top: auto; background: var(--papel); padding: 0.6rem 0 max(0.9rem, env(safe-area-inset-bottom)); display: grid; gap: 0.6rem; z-index: 2; }
+.fijo { position: sticky; bottom: 0; margin-top: auto; background: var(--papel); padding: 0.6rem 0 max(0.9rem, env(safe-area-inset-bottom)); display: grid; gap: 0.6rem; z-index: 2; box-shadow: 0 0 0 2px var(--papel); }
 
 .votar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; }
 .votar button {
@@ -258,6 +286,7 @@ button.modo:active { transform: scale(0.98); }
 }
 
 @keyframes hamaca { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+@keyframes ubicar { from { opacity: 0; } }
 @keyframes entrar { from { opacity: 0; transform: translateY(18px); } }
 @keyframes sellar { from { opacity: 0; scale: 2.4; } 60% { opacity: 1; } }
 @keyframes brotar { from { opacity: 0; transform: scale(0); } }

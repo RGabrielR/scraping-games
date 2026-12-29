@@ -22,6 +22,9 @@ export interface Ley {
 export interface Persona {
   nombre: string;
   provincia: string;
+  cargo: "Senadora" | "Senador";
+  /** También pasó por la Cámara de Diputados. */
+  diputado?: boolean;
   img?: string;
   big?: boolean;
   chica?: boolean;

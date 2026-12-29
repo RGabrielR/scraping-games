@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { cantidad, mesLargo, numero, pesos } from "../comun/formato";
-import { precargar } from "../comun/navegador";
+import { precargarMedida } from "../comun/navegador";
 import { MODOS, type Modo } from "../comun/partida";
 import { useConteo, usePartida } from "../comun/usePartida";
 import { Cargando, Fin, Inicio, Marcador } from "../ui/Comunes";
@@ -14,9 +14,13 @@ const MODOS_SALE: { modo: Modo; detalle: string }[] = [
 ];
 const PAUSA = 1700;
 
-const foto = (d: Depto, ancho: number) => `${d.img}?im_w=${ancho}`;
+// Solo la ruta /im/ achica la foto: sin ella Airbnb manda la original, de varios MB.
+const foto = (d: Depto, ancho: number) => `${d.img.replace(".com/", ".com/im/")}?im_w=${ancho}`;
+const medidas = (d: Depto) => [480, 720, 960, 1200].map((ancho) => `${foto(d, ancho)} ${ancho}w`).join(", ");
+const EN_DUELO = "(min-width: 900px) 50vw, 100vw";
+const EN_PRECIO = "(min-width: 900px) 60vw, 100vw";
 const Foto = ({ d, tam }: { d: Depto; tam: string }) => (
-  <img className="foto" src={foto(d, 720)} srcSet={`${foto(d, 720)} 720w, ${foto(d, 1200)} 1200w`} sizes={tam} alt={`Departamento en ${d.barrio}`} />
+  <img className="foto" sizes={tam} srcSet={medidas(d)} src={foto(d, 720)} alt={`Departamento en ${d.barrio}`} />
 );
 const detalle = (d: Depto) =>
   [cantidad(d.personas, "persona", "personas"), d.dormitorios ? cantidad(d.dormitorios, "dormitorio", "dormitorios") : "Monoambiente", `${numero(d.banos) === String(d.banos) ? d.banos : String(d.banos).replace(".", ",")} ${d.banos === 1 ? "baño" : "baños"}`].join(", ");
@@ -45,7 +49,7 @@ const Duelo = ({ juego, datos, semilla }: { juego: Juego; datos: DatosSale; semi
   const cartas = useMemo(() => cadena(datos, semilla, ronda + 4), [datos, semilla, ronda]);
   const sale = cartas[ronda + 1].precio > cartas[ronda].precio;
 
-  useEffect(() => precargar(foto(cartas[ronda + 2], 720), foto(cartas[ronda + 3], 720)), [cartas, ronda]);
+  useEffect(() => precargarMedida(medidas(cartas[ronda + 3]), EN_DUELO), [cartas, ronda]);
   useEffect(() => {
     if (!resultado) return;
     const espera = setTimeout(seguir, PAUSA);
@@ -73,7 +77,7 @@ const Duelo = ({ juego, datos, semilla }: { juego: Juego; datos: DatosSale; semi
         const activa = lugar === 1;
         return (
           <section key={n} className={`carta lugar${lugar}`} aria-hidden={lugar < 0 || lugar > 1} {...(lugar < 0 || lugar > 1 ? ({ inert: "" } as object) : {})}>
-            <Foto d={d} tam="(min-width: 900px) 50vw, 100vw" />
+            <Foto d={d} tam={EN_DUELO} />
             <div className="carta-pie">
               <h2>{d.barrio}</h2>
               <p>{detalle(d)}</p>
@@ -119,14 +123,14 @@ const Precio = ({ juego, datos, semilla }: { juego: Juego; datos: DatosSale; sem
   const dicho = aPrecio(paso);
   useEffect(() => {
     setPaso(PASOS / 2);
-    if (ronda + 1 < rondas) precargar(foto(depto(datos, semilla, ronda + 1), 720));
+    if (ronda + 1 < rondas) precargarMedida(medidas(depto(datos, semilla, ronda + 1)), EN_PRECIO);
   }, [datos, semilla, ronda, rondas]);
   const diferencia = Math.round((dicho / d.precio - 1) * 100);
 
   return (
     <main key={ronda} className={`mesa precio ${resultado ? "revelada" : ""}`}>
       <section className="poster">
-        <Foto d={d} tam="(min-width: 900px) 60vw, 100vw" />
+        <Foto d={d} tam={EN_PRECIO} />
         <div className="poster-pie">
           <h1>{d.barrio}</h1>
           <p>{detalle(d)}</p>
@@ -184,6 +188,7 @@ export default function JuegoSale() {
   }
   return (
     <div className="juego" data-juego="sale">
+      <link rel="preconnect" href="https://a0.muscache.com" />
       <Cargando fallo={juego.fallo} cargar={juego.cargar} />
       {fase === "fin" && estado ? (
         <Fin juego={juego} titulo="¿Cuánto sale?" ruta="/cuanto-sale/" comentario={estado.aciertos / juego.marcas.length >= 0.6 ? "Tenés ojo para los precios." : "Los precios de la Ciudad confunden a cualquiera."} />

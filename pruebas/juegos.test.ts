@@ -1,3 +1,4 @@
+import provincias from "@/data/provincias.json";
 import votos from "../public/datos/votos.json";
 import deptos from "../public/datos/deptos.json";
 import { avanzar, estadoInicial, hoy, puntosPorAcierto, type Respuesta } from "@/juegos/comun/partida";
@@ -34,6 +35,15 @@ describe("¿Cómo votó?", () => {
       expect(ley.fecha).toMatch(/^202[4-6]-\d\d-\d\d$/);
       expect(ley.resumen && ley.resultado).toBeTruthy();
       for (const a of ley.autores) if (a.persona !== undefined) expect(V.personas[a.persona]).toBeDefined();
+    }
+  });
+  it("cada provincia está en el mapa y tiene tres bancas", () => {
+    for (const p of V.personas) expect(p.cargo).toMatch(/^Senadora?$/);
+    for (const ley of V.leyes) {
+      const bancas: Record<string, number> = {};
+      for (const [quien] of ley.votos) bancas[V.personas[quien].provincia] = (bancas[V.personas[quien].provincia] ?? 0) + 1;
+      expect(Object.keys(bancas).sort()).toEqual(Object.keys(provincias).sort());
+      expect(new Set(Object.values(bancas))).toEqual(new Set([3]));
     }
   });
   it("la respuesta correcta es la del acta", () => {

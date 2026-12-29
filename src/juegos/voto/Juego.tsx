@@ -5,6 +5,7 @@ import { precargar } from "../comun/navegador";
 import { TIEMPO_BONUS, type Modo } from "../comun/partida";
 import { usePartida } from "../comun/usePartida";
 import { Cargando, Fin, Inicio, Marcador } from "../ui/Comunes";
+import { Escudo, MapaDelVoto, Ubicacion } from "./Mapa";
 import {
   contar, opcionDe, pregunta, responder, votoDelBloque,
   type DatosVoto, type Ley, type Persona, type Pregunta, type PreguntaVoto, type Voto,
@@ -90,6 +91,7 @@ const Ficha = ({ p, datos }: { p: Pregunta; datos: DatosVoto }) => {
   return (
     <>
       <Hemiciclo ley={ley} destacada={p.tipo === "voto" ? p.lugar : undefined} />
+      <MapaDelVoto ley={ley} datos={datos} destacada={p.tipo === "voto" ? p.lugar : ley.autores.find((a) => a.persona !== undefined)?.persona} />
       <dl className="datos-ley">
         <div>
           <dt>{ley.autores.length > 1 ? "Lo presentaron" : ley.origen === "Cámara de Diputados" ? "Empezó en" : "Lo presentó"}</dt>
@@ -127,6 +129,7 @@ const Veredicto = ({ p, acierto }: { p: Pregunta; acierto: boolean }) => (
 
 const Pista = ({ p, quedan, usada, usar }: { p: PreguntaVoto; quedan: number; usada: boolean; usar: () => void }) => {
   if (usada) {
+    if (p.partido === "Sin especificar") return <p className="pista abierta">El acta no dice a qué bloque pertenece.</p>;
     const [si, no, resto] = votoDelBloque(p);
     if (!(si + no + resto)) return <p className="pista abierta">Es la única banca de su bloque.</p>;
     return <p className="pista abierta">El resto de su bloque: {si} a favor, {no} en contra, {resto} sin votar.</p>;
@@ -184,8 +187,13 @@ export default function JuegoVoto() {
             <section className="poster">
               <Foto persona={p.persona} />
               <div className="poster-pie">
-                <h1>{p.persona.nombre}</h1>
-                <p>{p.partido}, {p.persona.provincia}</p>
+                <div>
+                  <h1>{p.persona.nombre}</h1>
+                  <p><span className="cargo">{p.persona.cargo}</span> por {p.persona.provincia}</p>
+                  <p className="bloque"><Escudo partido={p.partido} /> {p.partido === "Sin especificar" ? "Bloque sin especificar" : p.partido}</p>
+                  {p.persona.diputado && <p className="antes">También pasó por Diputados</p>}
+                </div>
+                <Ubicacion provincia={p.persona.provincia} />
               </div>
               {resultado && <span className={`sello v${p.correcta}`} aria-hidden="true">{SELLOS[p.voto]}</span>}
             </section>
@@ -199,7 +207,7 @@ export default function JuegoVoto() {
                   onClick={() => elegir(i)}
                 >
                   <span className="retrato">{o.persona ? <Foto persona={o.persona} /> : <span className="foto-vacia">{o.nombre === "Poder Ejecutivo" ? "PEN" : o.nombre.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>}</span>
-                  <strong>{o.nombre}</strong>
+                  <strong>{o.nombre}{o.persona && <small>{o.persona.cargo} por {o.persona.provincia}</small>}</strong>
                 </button>
               ))}
             </section>
@@ -258,7 +266,7 @@ export default function JuegoVoto() {
           listo={!!datos}
           empezar={juego.empezar}
           otro={{ ruta: "/cuanto-sale/", nombre: "¿Cuánto sale?" }}
-          pie={<>Votaciones de 2024 a 2026, tomadas de las <a href="https://www.senado.gob.ar/votaciones/actas" target="_blank" rel="noopener noreferrer">actas oficiales del Senado</a>. Fotos de Wikipedia y del Senado.</>}
+          pie={<>Votaciones de 2024 a 2026, tomadas de las <a href="https://www.senado.gob.ar/votaciones/actas" target="_blank" rel="noopener noreferrer">actas oficiales del Senado</a>. Fotos de Wikipedia y del Senado, escudos de Wikimedia Commons y mapa del Instituto Geográfico Nacional.</>}
         />
       )}
     </div>
