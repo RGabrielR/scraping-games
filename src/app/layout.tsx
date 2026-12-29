@@ -1,13 +1,21 @@
-import "./globals.scss";
+import type { Metadata } from "next";
+import { Archivo } from "next/font/google";
+import "./globals.css";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], display: "swap", variable: "--fuente" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://comovoto.gabrielalabi.site"),
+  title: { default: "¿Cómo votó? y ¿Cuánto sale?", template: "%s" },
+  description: "Dos juegos con datos reales de Argentina: votaciones del Senado y precios de Buenos Aires.",
+  openGraph: { locale: "es_AR", type: "website" },
+  icons: "/favicon.ico",
+  viewport: { width: "device-width", initialScale: 1 },
+};
+
+export default function Raiz({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      {/*
-        <head /> will contain the components returned by the nearest parent
-        head.js. Find out more at https://beta.nextjs.org/docs/api-reference/file-conventions/head
-      */}
-      <head />
+    <html lang="es-AR" className={archivo.variable}>
       <body>{children}</body>
     </html>
   );
