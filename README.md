@@ -46,5 +46,8 @@ Después, `npm run deploy`.
 
 - **Votaciones, autores y expedientes:** [Senado de la Nación](https://www.senado.gob.ar/votaciones/actas). Para sumar una ley, agregarla en `src/data/leyes.json` con el número de su acta y correr `npm run data:votos`.
 - **Fotos:** Wikipedia, y el Senado cuando no hay. `src/data/articulos.json` guarda qué artículo es de cada persona; conviene revisar a ojo los que se agregan.
+- **Cargo:** `src/data/cargos.json`, según la ficha de cada persona en el Senado. `diputado` marca a quienes también pasaron por esa cámara, según Wikidata; puede faltar alguien.
+- **Escudos:** `public/escudos`, logos de dominio público de Wikimedia Commons. Los bloques sin logo libre muestran sus iniciales.
+- **Mapa:** `src/data/provincias.json`, límites del Instituto Geográfico Nacional ([API Georef](https://apis.datos.gob.ar/georef)), simplificados con mapshaper.
 - **Precios:** [Inside Airbnb](https://insideairbnb.com), relevamiento de septiembre de 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es), con avisos seleccionados y precios redondeados. Las fotos son de cada anfitrión y se muestran desde Airbnb con enlace al aviso.
 - **Alquiler promedio:** datos abiertos del Gobierno de la Ciudad de Buenos Aires.

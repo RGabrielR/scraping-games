@@ -67,3 +67,10 @@ export const jugadoHoy = (modo: Modo): Jugado | null => {
 export const precargar = (...fotos: (string | undefined)[]) => {
   for (const foto of fotos) if (foto) new Image().src = foto;
 };
+
+/** Pide el mismo tamaño que después va a elegir la pantalla: si no, se baja dos veces. */
+export const precargarMedida = (srcSet: string, sizes: string) => {
+  const imagen = new Image();
+  imagen.sizes = sizes;
+  imagen.srcset = srcSet;
+};

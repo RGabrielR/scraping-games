@@ -5,6 +5,8 @@ import * as cheerio from "cheerio";
 
 const OUT = "public/datos/votos.json";
 const ARTICLES = "src/data/articulos.json";
+// Cargo según el Senado; "diputado": pasó por esa cámara según Wikidata.
+const cargos = JSON.parse(await readFile("src/data/cargos.json", "utf8"));
 const leyes = JSON.parse(await readFile("src/data/leyes.json", "utf8"));
 const actaUrl = (id) => `https://www.senado.gob.ar/votaciones/detalleActa/${id}`;
 
@@ -98,7 +100,10 @@ const titleCase = (text) =>
     .join(" ");
 const displayName = (name) => titleCase(name.split(",").reverse().join(" ").trim().replace(/\s+/g, " "));
 const partyName = (party) =>
-  party === "UCR - UNIÓN CÍVICA RADICAL" ? "UCR" : titleCase(party).replace(/\bPro\b/, "PRO");
+  /^sin especificar$/i.test(party) ? "Sin especificar" : party === "UCR - UNIÓN CÍVICA RADICAL" ? "UCR" : titleCase(party).replace(/\bPro\b/, "PRO") || "Sin especificar";
+
+const SHORT = [[/^ciudad aut/, "Ciudad de Buenos Aires"], [/^tierra del fuego/, "Tierra del Fuego"]];
+const provinceName = (province) => SHORT.find(([test]) => test.test(plain(province)))?.[1] ?? titleCase(province);
 
 const people = new Map();
 const parties = [];
@@ -108,7 +113,7 @@ const index = (list, value) => (list.includes(value) ? list.indexOf(value) : lis
 for (const ley of leyes) {
   const { votes, date } = parseActa(ley.id, await readActa(ley.id));
   for (const v of votes) {
-    const person = people.get(v.name) ?? { key: v.name, province: titleCase(v.province) };
+    const person = people.get(v.name) ?? { key: v.name, province: provinceName(v.province) };
     person.senator ??= v.senator;
     people.set(v.name, person);
   }
@@ -141,6 +146,7 @@ for (const person of people.values()) {
   personas.push({
     nombre,
     provincia: person.province,
+    ...cargos[person.key],
     ...(photo ?? {}),
     ...(photo ? {} : official ? { img: official, chica: true } : {}),
   });
@@ -157,6 +163,9 @@ const personaDe = (autor) => {
   return { nombre: autor, ...(i >= 0 ? { persona: i } : {}) };
 };
 for (const act of acts) act.autores = act.autores.map(personaDe);
+
+const sinCargo = [...people.keys()].filter((name) => !cargos[name]);
+if (sinCargo.length) throw new Error(`Falta el cargo en src/data/cargos.json: ${sinCargo.join("; ")}`);
 
 const count = (test) => personas.filter(test).length;
 await mkdir("public/datos", { recursive: true });
