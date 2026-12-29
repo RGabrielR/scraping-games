@@ -9,6 +9,7 @@ import GameOverModal from "@/shared/ui/GameOverModal";
 import NavBurguer from "@/components/NavBurguer/NavBurguer";
 import { scoreColor } from "@/shared/domain/scoreDisplay";
 import { useVotingGame } from "../application/useVotingGame";
+import { isStaticGame } from "@/shared/lib/staticGame";
 import VoteOptions from "./VoteOptions";
 import "tailwindcss/tailwind.css";
 import "@/app/globals.scss";
@@ -76,7 +77,9 @@ const VotingPage = () => {
               {"\u00BFC\u00F3mo vot\u00F3?"}
             </h1>
             <p className="text-pretty text-sm text-slate-700 sm:text-base">
-              {"Pon\u00E9 a prueba tu intuici\u00F3n y descubr\u00ED c\u00F3mo se pronunciaron diputadas, diputados y senadores en votaciones clave del Congreso."}
+              {isStaticGame
+                ? "Adivin\u00E1 c\u00F3mo vot\u00F3 cada senador o senadora, con las actas oficiales del Senado."
+                : "Pon\u00E9 a prueba tu intuici\u00F3n y descubr\u00ED c\u00F3mo se pronunciaron diputadas, diputados y senadores en votaciones clave del Congreso."}
             </p>
           </header>
 
@@ -88,6 +91,16 @@ const VotingPage = () => {
                   wrapperClass="mx-auto aspect-[3/4] w-full max-w-[140px] rounded-[22px] border border-slate-200 shadow-md"
                   classesToAdd="object-cover"
                 />
+                {deputy.photoSource && (
+                  <a
+                    href={deputy.photoSource}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-slate-500 underline"
+                  >
+                    Foto: Wikipedia
+                  </a>
+                )}
                 <div className="flex w-full flex-wrap items-center justify-center gap-1.5 text-center">
                   <span
                     className={`rounded-full px-2.5 py-1 text-[0.68rem] font-extrabold uppercase tracking-wide text-white ${

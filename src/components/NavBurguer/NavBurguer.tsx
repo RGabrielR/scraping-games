@@ -1,6 +1,7 @@
 import styles from "./NavBurguer.module.css";
 import { useState } from "react";
 import { useRouter } from "next/router";
+import { isStaticGame } from "@/shared/lib/staticGame";
 
 const NavBurguer = () => {
   const [burguerOpen, setBurguerOpen] = useState(false);
@@ -76,6 +77,7 @@ const NavBurguer = () => {
               </svg>
               <p className="pl-2">¿Como votó?</p>
             </li>
+            {!isStaticGame && (
             <li
               className={`list-none py-4 px-6 flex flex-row items-center  ${
                 router.pathname.includes("/cuanto-esta")
@@ -106,6 +108,7 @@ const NavBurguer = () => {
               </svg>
               <p className="pl-2">¿Cuánto está? (alquileres)</p>
             </li>
+            )}
           </div>
         </div>
       </div>

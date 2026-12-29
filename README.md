@@ -1,3 +1,21 @@
+# ¿Cómo votó? y ¿Cuánto está?
+
+Dos juegos con datos públicos argentinos: adivinar cómo votó cada legislador y cuánto sale un alquiler.
+
+## Versión estática de ¿Cómo votó?
+
+Usa 12 votaciones del Senado (864 votos) guardadas en `public/votaciones-senado.json`. No necesita servidor ni base de datos, y el ranking queda en el navegador.
+
+```bash
+npm run data:votes     # vuelve a leer las actas del Senado
+npm run build:static   # genera out/
+npm run deploy:static  # publica en Cloudflare
+```
+
+No incluye Diputados, porque su sitio rechaza los pedidos automáticos, ni ¿Cuánto está?, que lee avisos en cada partida.
+
+---
+
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Getting Started

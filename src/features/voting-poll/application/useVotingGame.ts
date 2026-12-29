@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import { evaluateVote } from "../domain/votingScoring";
 import type { Deputy } from "@/types";
+import { fetchStaticVote, isStaticGame } from "@/shared/lib/staticGame";
 
 const SCORE_TICK_MS = 10;
 const MIN_LOADING_DISPLAY_MS = 2000;
@@ -24,6 +25,25 @@ const isValidDeputyPayload = (value: unknown): value is Deputy => {
     candidate.vote.trim().length > 0 &&
     hasValidChamber
   );
+};
+
+const fetchServerVote = async (signal: AbortSignal): Promise<Deputy> => {
+  const r = await fetch("/api/results-data", { signal });
+  const payload: unknown = await r.json();
+  if (!r.ok) {
+    const errorMessage =
+      payload &&
+      typeof payload === "object" &&
+      "error" in payload &&
+      typeof (payload as { error?: unknown }).error === "string"
+        ? (payload as { error: string }).error
+        : "Failed to fetch voting data";
+    throw new Error(errorMessage);
+  }
+  if (!isValidDeputyPayload(payload)) {
+    throw new Error("Invalid deputy payload");
+  }
+  return payload;
 };
 
 export const useVotingGame = () => {
@@ -65,24 +85,7 @@ export const useVotingGame = () => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
-    fetch("/api/results-data", { signal: controller.signal })
-      .then(async (r) => {
-        const payload: unknown = await r.json();
-        if (!r.ok) {
-          const errorMessage =
-            payload &&
-            typeof payload === "object" &&
-            "error" in payload &&
-            typeof (payload as { error?: unknown }).error === "string"
-              ? (payload as { error: string }).error
-              : "Failed to fetch voting data";
-          throw new Error(errorMessage);
-        }
-        if (!isValidDeputyPayload(payload)) {
-          throw new Error("Invalid deputy payload");
-        }
-        return payload;
-      })
+    (isStaticGame ? fetchStaticVote() : fetchServerVote(controller.signal))
       .then((data: Deputy) => {
         clearTimeout(timeoutId);
         onSuccess(data);

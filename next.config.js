@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  ...(process.env.NEXT_PUBLIC_STATIC_GAME === "true" ? { output: "export" } : {}),
   experimental: {
     appDir: true,
   },
@@ -13,6 +14,7 @@ const nextConfig = {
     return config;
   },
   images: {
+    unoptimized: process.env.NEXT_PUBLIC_STATIC_GAME === "true",
     domains: [
       "votaciones.hcdn.gob.ar",
       "senado.gob.ar",
