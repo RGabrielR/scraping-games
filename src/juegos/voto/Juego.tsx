@@ -32,7 +32,7 @@ const Foto = ({ persona }: { persona: Persona }) => {
   if (!persona.img || rota) return <div className="foto-vacia" aria-hidden="true">{iniciales}</div>;
   return (
     <>
-      {persona.chica && <img className="foto-fondo" src={persona.img} alt="" aria-hidden="true" />}
+      <img className={persona.chica ? "foto-fondo" : "foto-fondo solo-baja"} src={persona.img} alt="" aria-hidden="true" />
       <img
         className={persona.chica ? "foto chica" : "foto"}
         src={persona.img}
